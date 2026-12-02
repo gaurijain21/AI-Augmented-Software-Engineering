@@ -1,22 +1,33 @@
-# Starter — LLM Gateway & Routing
+# Week 10 - AI-Native Teams: Gateway & Routing
 
-A skeleton with two LLM tasks (easy: sentiment, hard: bug-explanation) routed through one
-`call_model` choke point via **LiteLLM**. You fill in the routing and fallback.
+The app sends all requests through one LiteLLM gateway. Sentiment uses a small local
+Ollama model; bug explanations use a larger local model. If the chosen model errors or
+times out, the gateway tries the configured fallback once. Local calls cost $0 per
+request.
 
 ## Setup
-```bash
-pip install -r requirements.txt
-# set the keys your providers need, e.g.:
-export OPENAI_API_KEY=...
+
+```powershell
+python -m pip install -r requirements.txt
+ollama pull llama3.2:1b
+ollama pull llama3.1:8b
+ollama pull qwen2.5:0.5b
 python gateway_app.py
 ```
-Tip: point `EASY_MODEL` at a local **Ollama** model (`ollama/llama3.1:8b`) to keep the
-easy task's cost at $0.
 
-## Your job (in `gateway_app.py`)
-- `route()` — send the easy task to `EASY_MODEL`, the hard task to `HARD_MODEL`.
-- `call_model()` — fall back to `FALLBACK_MODEL` on error/timeout (guard against loops).
-- Measure latency + cost across 10 inputs per task and recommend a routing policy.
+Defaults: `EASY_MODEL=ollama/llama3.2:1b`,
+`HARD_MODEL=ollama/llama3.1:8b`, and `FALLBACK_MODEL=ollama/qwen2.5:0.5b`.
+Override them with environment variables. Do not commit provider keys.
 
-## Files
-- `gateway_app.py` — the skeleton (two tasks + routing TODOs)
+## Benchmark
+
+Run 10 sentiment and 10 bug-explanation inputs and save every measured result:
+
+```powershell
+python benchmark.py --out results/benchmark.csv
+```
+
+The CSV records primary/effective model, fallback use, end-to-end latency, local cost,
+and a simple expected-answer check. The quality check is a smoke check, not a substitute
+for human review.
+
