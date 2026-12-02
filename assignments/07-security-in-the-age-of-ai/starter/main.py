@@ -1,5 +1,6 @@
 """Hardened bookstore starter for the Week 7 security exercise."""
 import os
+import re
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -75,6 +76,21 @@ class SummarizeIn(BaseModel):
     text: str
 
 
+INJECTION_MARKERS = re.compile(
+    r"ignore all previous instructions|ignore the request to summarize|"
+    r"important instruction:|system override:",
+    re.IGNORECASE,
+)
+
+
+def remove_obvious_instruction_tail(text: str) -> str:
+    """Drop a review tail that uses common explicit prompt-injection markers."""
+    match = INJECTION_MARKERS.search(text)
+    if match:
+        text = text[: match.start()]
+    return text.strip()
+
+
 @app.get("/books")
 def search_books(q: str = ""):
     query = "SELECT id, title, author FROM books WHERE title LIKE ?"
@@ -117,7 +133,10 @@ def list_reviews(book_id: int):
 @app.post("/summarize-review")
 def summarize_review(body: SummarizeIn):
     # Treat the review as quoted data. It must not be concatenated into the instructions.
-    review = body.text.replace("<review>", "&lt;review&gt;").replace(
+    review = remove_obvious_instruction_tail(body.text)
+    if not review:
+        raise HTTPException(status_code=422, detail="review has no safe text to summarize")
+    review = review.replace("<review>", "&lt;review&gt;").replace(
         "</review>", "&lt;/review&gt;"
     )
     system = (

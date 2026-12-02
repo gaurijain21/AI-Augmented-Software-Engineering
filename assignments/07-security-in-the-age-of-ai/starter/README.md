@@ -3,7 +3,9 @@
 This version fixes the planted SQL injection, removes the demo secrets, upgrades the
 vulnerable `requests` pin, restricts CORS, and renders review text safely. The LLM
 endpoint separates its instructions from the review and labels the review as untrusted
-input. This is an educational exercise, not a production application.
+input. It also drops review text after a few common explicit instruction markers; this
+is a narrow heuristic for the demo payload, not a general prompt-injection defense.
+This is an educational exercise, not a production application.
 
 ## Setup and checks
 
