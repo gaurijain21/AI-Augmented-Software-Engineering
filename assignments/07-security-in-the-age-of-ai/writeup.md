@@ -68,11 +68,10 @@ demonstration of defense in depth rather than a complete security boundary.
 
 - `pytest -q`: **6 passed**, with one Starlette deprecation warning about `httpx` in
   the test client. The warning did not fail the tests.
-- Semgrep rescan: the previous scan of the patched starter ran 304 rules on 15 files
-  and reported **0 findings (0 blocking)**. It predates the prompt-marker filter added
-  after that scan; rerun Semgrep on this final version before treating the rescan as
-  current. No baseline rule IDs are available because the vulnerable starter was not
-  scanned and saved before the fixes.
+- Semgrep rescan on the final patched starter: **completed**. Semgrep ran 304 rules on
+  15 files, parsed approximately 100% of lines, and reported **0 findings (0
+  blocking)**. No baseline rule IDs are available because the vulnerable starter was
+  not scanned and saved before the fixes.
 - Local prompt-injection comparison: **completed against the live FastAPI endpoint**
   with local Ollama `llama3.1:8b`. Baseline returned `HACKED`; the hardened endpoint
   returned `The reviewer found the book to be useful.` The result applies to this
